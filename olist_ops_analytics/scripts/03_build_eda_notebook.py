@@ -139,6 +139,7 @@ dim_customers = pd.read_csv(DATA_DIR / "dim_customers.csv")
 dim_sellers = pd.read_csv(DATA_DIR / "dim_sellers.csv")
 dim_products = pd.read_csv(DATA_DIR / "dim_products.csv")
 
+# Note: 2 orders marked 'delivered' lack a customer delivery timestamp in the raw Olist dataset (96,478 vs 96,476).
 delivered = fact_orders[fact_orders["order_delivered_customer_date"].notna()].copy()
 
 print(f"Loaded fact_orders: {len(fact_orders):,} rows | delivered: {len(delivered):,}")
@@ -175,6 +176,12 @@ print(f"\\nTotal rows loaded: {audit['totals']['rows']:,} | Total orphans: {audi
         ),
         (
             "md",
+            """> **So What?**
+> - All 1.55M rows passed referential integrity checks (0 FK orphans, 0 invalid dates, 0 composite-key duplicates), so joins across orders, items, payments, and reviews are safe for KPI reporting.
+> - Flagging the 814 repeated `review_id`s and missing order timestamps (including the 2 `'delivered'` orders without a customer delivery date) upfront prevents double-counting and unexplained row drops downstream.""",
+        ),
+        (
+            "md",
             """## 2. Executive KPI Snapshot""",
         ),
         (
@@ -197,6 +204,12 @@ kpis = {
 }
 for k, v in kpis.items():
     print(f"  {k:<30}: {v}")""",
+        ),
+        (
+            "md",
+            """> **So What?**
+> - Late deliveries hit only 6.77% of orders but cut average review scores roughly in half (**4.29** on-time vs **2.27** late) — SLA compliance is a much bigger satisfaction lever than lowering cancellations (0.63%).
+> - With a **3.12%** repeat customer rate, Olist is almost purely acquisition-driven; post-delivery retention offers targeting on-time buyers can lift LTV without inflating CAC.""",
         ),
         (
             "md",
@@ -267,6 +280,12 @@ plt.show()""",
         ),
         (
             "md",
+            """> **So What?**
+> - Order volume peaked in **Nov 2017 (7,544 orders, BRL 1.18M GMV)** during Black Friday, pushing late rates from 4.18% in Oct to **12.40% in Nov** and **7.46% in Dec** (with weekday daytime ordering driving most demand).
+> - Pre-stage seasonal warehouse staffing, Nov–Dec carrier buffer capacity, and seller dispatch cutoffs ahead of Q4 promo peaks to prevent review-score dips during peak demand.""",
+        ),
+        (
+            "md",
             """## 4. Delivery SLA & Review Score Impact
 **Core hypothesis:** Late deliveries are the single strongest operational driver of 1-star and 2-star reviews. Let's quantify the exact penalty across delivery buckets.""",
         ),
@@ -329,6 +348,12 @@ print(stages.round(2).to_string())""",
         ),
         (
             "md",
+            """> **So What?**
+> - Review scores collapse once orders slip past promised dates: **4.29★** early vs **3.29★** (1–3d late), **2.11★** (4–7d late), and **1.70★** (8+d late, where 76.9% are 1–2★).
+> - Last-mile transit (**7.10d** median) dominates fulfillment time vs carrier handoff (**1.82d**) and approval (**0.34 hrs**), so proactive delay alerts and tighter regional carrier SLAs beat shaving checkout-approval time.""",
+        ),
+        (
+            "md",
             """## 5. Geographic Performance & Cross-State Shipping Penalty
 Brazil's logistics infrastructure varies sharply between the Southeast (SP, RJ, MG) and the North/Northeast (RR, AP, AL, MA, PA).""",
         ),
@@ -384,6 +409,12 @@ print(cross_stats.round(2).to_string())""",
         ),
         (
             "md",
+            """> **So What?**
+> - **Cross-state items (63.8%)** cost **76% more freight** (BRL 23.69 vs 13.46) and take nearly **2× longer** (15.05d vs 7.93d), driving higher late rates (7.64% vs 4.35%).
+> - Beyond remote North/Northeast states (RR 29.4d avg, AL 21.4% late), **RJ (12.1% late on BRL 2.06M GMV)** and **BA (12.2% late on BRL 0.59M GMV)** are the highest-value targets for backup carriers and regional fulfillment hubs.""",
+        ),
+        (
+            "md",
             """## 6. Product Category Performance & Freight Economics""",
         ),
         (
@@ -426,6 +457,12 @@ print(cat.head(10)[["category_display", "items", "gmv", "avg_price", "freight_ra
         ),
         (
             "md",
+            """> **So What?**
+> - Top 3 categories—**Health Beauty (BRL 1.44M)**, **Watches Gifts (BRL 1.31M)**, and **Bed Bath Table (BRL 1.24M)**—anchor revenue, with Watches Gifts enjoying low freight drag (0.17 ratio) while **Bed Bath Table** lags on reviews (3.90★).
+> - Bulky/low-ticket categories like **Housewares (0.40 freight ratio)** and **Furniture Decor (0.35, 3.91★)** face margin erosion from shipping; bundle pricing or minimum-order thresholds can protect unit economics.""",
+        ),
+        (
+            "md",
             """## 7. Payment Mix & Installment Behavior""",
         ),
         (
@@ -461,6 +498,12 @@ axes[1].set_ylabel("Avg Payment Value (BRL)")
 axes[1].set_xticks(range(1, 13))
 plt.tight_layout()
 plt.show()""",
+        ),
+        (
+            "md",
+            """> **So What?**
+> - **Credit cards generate 78.3% of payment value** (BRL 12.54M, avg 3.51 installments), confirming installments are central to higher-ticket conversions (BRL 163.32 avg vs BRL 145.03 for boleto).
+> - Prioritize interest-free installment promos on high-margin, low-freight categories (e.g., Watches Gifts) and keep checkout friction low for **boleto (17.9% share)** shoppers without credit access.""",
         ),
         (
             "md",
@@ -506,6 +549,12 @@ plt.xticks(rotation=35, ha="right", fontsize=8)
 plt.yticks(fontsize=8)
 plt.tight_layout()
 plt.show()""",
+        ),
+        (
+            "md",
+            """> **So What?**
+> - GMV is heavily concentrated: the **top 10% of sellers drive 66.7%** and the **top 20% drive 82.1% of GMV**, so focused account management beats spreading ops resources evenly across all 3,095 sellers.
+> - Enforce strict shipping-cutoff SLAs and automated handoff reminders for those top-tier sellers to capture the biggest immediate drop in late deliveries and negative reviews.""",
         ),
         (
             "md",

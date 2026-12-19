@@ -153,6 +153,9 @@ def build_powerbi_marts(db_path: Path, out_dir: Path, exports_dir: Path, report_
     reviews["has_comment"] = reviews["review_comment_message"].notna() & (
         reviews["review_comment_message"].astype(str).str.strip() != ""
     )
+    reviews["response_hours"] = (
+        reviews["review_answer_timestamp"] - reviews["review_creation_date"]
+    ).dt.total_seconds() / 3600.0
     order_reviews_agg = (
         reviews.sort_values(["order_id", "review_creation_date", "review_answer_timestamp"])
         .groupby("order_id", as_index=False)
@@ -161,18 +164,8 @@ def build_powerbi_marts(db_path: Path, out_dir: Path, exports_dir: Path, report_
             review_score_latest=("review_score", "last"),
             review_count=("review_id", "count"),
             has_review_comment=("has_comment", "max"),
-            review_response_hours=(
-                "review_answer_timestamp",
-                lambda s: np.nan,
-            ),
+            response_hours=("response_hours", "mean"),
         )
-    )
-    reviews["response_hours"] = (
-        reviews["review_answer_timestamp"] - reviews["review_creation_date"]
-    ).dt.total_seconds() / 3600.0
-    resp_hours = reviews.groupby("order_id", as_index=False)["response_hours"].mean()
-    order_reviews_agg = order_reviews_agg.drop(columns=["review_response_hours"]).merge(
-        resp_hours, on="order_id", how="left"
     )
     order_reviews_agg["review_score"] = order_reviews_agg["review_score"].round(2)
     order_reviews_agg["has_review_comment"] = order_reviews_agg["has_review_comment"].astype(int)
