@@ -1,0 +1,216 @@
+// ============================================================================
+// Olist Operations Analytics — Power BI DAX Measure Library
+// Place these inside a dedicated "_Measures" table (Enter Data -> blank table)
+// ============================================================================
+
+// --- 1. Core Order & Volume KPIs ---
+
+Total Orders =
+DISTINCTCOUNT(fact_orders[order_id])
+
+Delivered Orders =
+CALCULATE(
+    [Total Orders],
+    fact_orders[is_delivered] = 1
+)
+
+Canceled Orders =
+CALCULATE(
+    [Total Orders],
+    fact_orders[is_canceled] = 1
+)
+
+Fulfillment Rate % =
+DIVIDE([Delivered Orders], [Total Orders], 0)
+
+Cancel Rate % =
+DIVIDE([Canceled Orders], [Total Orders], 0)
+
+Unique Customers =
+DISTINCTCOUNT(fact_orders[customer_unique_id])
+
+Repeat Customer Orders =
+CALCULATE(
+    [Total Orders],
+    fact_orders[is_repeat_customer] = 1
+)
+
+Repeat Customer Rate % =
+DIVIDE(
+    CALCULATE(
+        DISTINCTCOUNT(fact_orders[customer_unique_id]),
+        fact_orders[is_repeat_customer] = 1
+    ),
+    [Unique Customers],
+    0
+)
+
+Active Sellers =
+DISTINCTCOUNT(fact_order_items[seller_id])
+
+Total Items Sold =
+COUNTROWS(fact_order_items)
+
+// --- 2. Revenue, GMV & Freight KPIs ---
+
+Total GMV =
+SUM(fact_orders[order_gmv])
+
+Item Revenue =
+SUM(fact_orders[order_items_price])
+
+Freight Revenue =
+SUM(fact_orders[order_freight_value])
+
+Total Payment Value =
+SUM(fact_payments[payment_value])
+
+AOV (GMV) =
+DIVIDE([Total GMV], [Total Orders], 0)
+
+Freight % of Item Revenue =
+DIVIDE([Freight Revenue], [Item Revenue], 0)
+
+Avg Freight per Order =
+DIVIDE([Freight Revenue], [Total Orders], 0)
+
+// --- 3. Time Intelligence (Requires dim_date marked as Date Table) ---
+
+GMV PM =
+CALCULATE(
+    [Total GMV],
+    DATEADD(dim_date[date_key], -1, MONTH)
+)
+
+GMV MoM % =
+DIVIDE([Total GMV] - [GMV PM], [GMV PM], 0)
+
+Orders PM =
+CALCULATE(
+    [Total Orders],
+    DATEADD(dim_date[date_key], -1, MONTH)
+)
+
+Orders MoM % =
+DIVIDE([Total Orders] - [Orders PM], [Orders PM], 0)
+
+GMV YTD =
+TOTALYTD([Total GMV], dim_date[date_key])
+
+// --- 4. Delivery SLA & Logistics KPIs ---
+
+Avg Delivery Days =
+CALCULATE(
+    AVERAGE(fact_orders[actual_delivery_days]),
+    NOT ISBLANK(fact_orders[order_delivered_customer_date])
+)
+
+Median Delivery Days =
+CALCULATE(
+    MEDIAN(fact_orders[actual_delivery_days]),
+    NOT ISBLANK(fact_orders[order_delivered_customer_date])
+)
+
+Avg Estimated Days =
+CALCULATE(
+    AVERAGE(fact_orders[estimated_delivery_days]),
+    NOT ISBLANK(fact_orders[order_delivered_customer_date])
+)
+
+Late Orders =
+CALCULATE(
+    [Total Orders],
+    NOT ISBLANK(fact_orders[order_delivered_customer_date]),
+    fact_orders[is_late] = 1
+)
+
+Late Delivery Rate % =
+DIVIDE(
+    [Late Orders],
+    CALCULATE([Total Orders], NOT ISBLANK(fact_orders[order_delivered_customer_date])),
+    0
+)
+
+On-Time Delivery Rate % =
+1 - [Late Delivery Rate %]
+
+Avg Delay Days (Late Only) =
+CALCULATE(
+    AVERAGE(fact_orders[delivery_delay_days]),
+    fact_orders[is_late] = 1
+)
+
+Avg Approval Hours =
+AVERAGE(fact_orders[approval_hours])
+
+Avg Carrier Handoff Days =
+AVERAGE(fact_orders[carrier_handoff_days])
+
+Cross-State Item Share % =
+DIVIDE(
+    CALCULATE([Total Items Sold], fact_order_items[is_cross_state] = 1),
+    [Total Items Sold],
+    0
+)
+
+Seller Late Handoff Rate % =
+DIVIDE(
+    CALCULATE([Total Items Sold], fact_order_items[is_seller_late_handoff] = 1),
+    [Total Items Sold],
+    0
+)
+
+// --- 5. Customer Satisfaction (Review Score) KPIs ---
+
+Avg Review Score =
+AVERAGE(fact_orders[review_score])
+
+Avg Review (On-Time) =
+CALCULATE(
+    AVERAGE(fact_orders[review_score]),
+    NOT ISBLANK(fact_orders[order_delivered_customer_date]),
+    fact_orders[is_late] = 0
+)
+
+Avg Review (Late) =
+CALCULATE(
+    AVERAGE(fact_orders[review_score]),
+    NOT ISBLANK(fact_orders[order_delivered_customer_date]),
+    fact_orders[is_late] = 1
+)
+
+Late Review Penalty =
+[Avg Review (Late)] - [Avg Review (On-Time)]
+
+Low Review Share % (<=2) =
+DIVIDE(
+    CALCULATE([Total Orders], fact_orders[review_score] <= 2),
+    CALCULATE([Total Orders], NOT ISBLANK(fact_orders[review_score])),
+    0
+)
+
+High Review Share % (>=4) =
+DIVIDE(
+    CALCULATE([Total Orders], fact_orders[review_score] >= 4),
+    CALCULATE([Total Orders], NOT ISBLANK(fact_orders[review_score])),
+    0
+)
+
+// --- 6. Category & Seller Share Measures (Item Grain) ---
+
+Item GMV =
+SUM(fact_order_items[line_total])
+
+Category GMV Share % =
+DIVIDE(
+    [Item GMV],
+    CALCULATE([Item GMV], ALL(dim_products)),
+    0
+)
+
+Seller GMV Share % =
+DIVIDE(
+    [Item GMV],
+    CALCULATE([Item GMV], ALL(dim_sellers)),
+    0
+)

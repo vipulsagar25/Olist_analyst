@@ -1,0 +1,10 @@
+# Local SQLite database (exceeds GitHub's 100 MB file size limit; rebuildable via scripts/01_data_audit_and_load.py)
+olist_ops_analytics/staging/olist.db
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE / extension runtime files
+.github/modernize/

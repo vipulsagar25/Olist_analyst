@@ -1,0 +1,135 @@
+{
+  "raw_dir": "C:\\Users\\91733\\Desktop\\Instacart\\data",
+  "database": "C:\\Users\\91733\\Desktop\\Instacart\\olist_ops_analytics\\staging\\olist.db",
+  "workers": 8,
+  "tables": {
+    "olist_customers_dataset": {
+      "rows": 99441,
+      "columns": 5,
+      "null_counts": {},
+      "invalid_dates": {},
+      "single_column_duplicates": {
+        "customer_unique_id": 3345
+      },
+      "composite_duplicates": {},
+      "informational_duplicates": {}
+    },
+    "olist_geolocation_dataset": {
+      "rows": 1000163,
+      "columns": 5,
+      "null_counts": {},
+      "invalid_dates": {},
+      "single_column_duplicates": {},
+      "composite_duplicates": {},
+      "informational_duplicates": {}
+    },
+    "olist_order_items_dataset": {
+      "rows": 112650,
+      "columns": 7,
+      "null_counts": {},
+      "invalid_dates": {},
+      "single_column_duplicates": {
+        "order_id": 13984,
+        "seller_id": 109555,
+        "product_id": 79699
+      },
+      "composite_duplicates": {
+        "order_id, order_item_id": 0
+      },
+      "informational_duplicates": {}
+    },
+    "olist_order_payments_dataset": {
+      "rows": 103886,
+      "columns": 5,
+      "null_counts": {},
+      "invalid_dates": {},
+      "single_column_duplicates": {
+        "order_id": 4446
+      },
+      "composite_duplicates": {
+        "order_id, payment_sequential": 0
+      },
+      "informational_duplicates": {}
+    },
+    "olist_order_reviews_dataset": {
+      "rows": 99224,
+      "columns": 7,
+      "null_counts": {
+        "review_comment_title": 87656,
+        "review_comment_message": 58247
+      },
+      "invalid_dates": {},
+      "single_column_duplicates": {
+        "order_id": 551
+      },
+      "composite_duplicates": {
+        "review_id, order_id": 0
+      },
+      "informational_duplicates": {
+        "review_id": 814
+      }
+    },
+    "olist_orders_dataset": {
+      "rows": 99441,
+      "columns": 8,
+      "null_counts": {
+        "order_approved_at": 160,
+        "order_delivered_carrier_date": 1783,
+        "order_delivered_customer_date": 2965
+      },
+      "invalid_dates": {},
+      "single_column_duplicates": {},
+      "composite_duplicates": {},
+      "informational_duplicates": {}
+    },
+    "olist_products_dataset": {
+      "rows": 32951,
+      "columns": 9,
+      "null_counts": {
+        "product_category_name": 610,
+        "product_name_lenght": 610,
+        "product_description_lenght": 610,
+        "product_photos_qty": 610,
+        "product_weight_g": 2,
+        "product_length_cm": 2,
+        "product_height_cm": 2,
+        "product_width_cm": 2
+      },
+      "invalid_dates": {},
+      "single_column_duplicates": {},
+      "composite_duplicates": {},
+      "informational_duplicates": {}
+    },
+    "olist_sellers_dataset": {
+      "rows": 3095,
+      "columns": 4,
+      "null_counts": {},
+      "invalid_dates": {},
+      "single_column_duplicates": {},
+      "composite_duplicates": {},
+      "informational_duplicates": {}
+    },
+    "product_category_name_translation": {
+      "rows": 71,
+      "columns": 2,
+      "null_counts": {},
+      "invalid_dates": {},
+      "single_column_duplicates": {},
+      "composite_duplicates": {},
+      "informational_duplicates": {}
+    }
+  },
+  "orphan_checks": {
+    "olist_orders_dataset.customer_id -> olist_customers_dataset.customer_id": 0,
+    "olist_order_items_dataset.order_id -> olist_orders_dataset.order_id": 0,
+    "olist_order_items_dataset.seller_id -> olist_sellers_dataset.seller_id": 0,
+    "olist_order_items_dataset.product_id -> olist_products_dataset.product_id": 0,
+    "olist_order_payments_dataset.order_id -> olist_orders_dataset.order_id": 0,
+    "olist_order_reviews_dataset.order_id -> olist_orders_dataset.order_id": 0
+  },
+  "totals": {
+    "tables": 9,
+    "rows": 1550922,
+    "orphans": 0
+  }
+}
